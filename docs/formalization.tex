@@ -1,0 +1,582 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,amsfonts}
+\usepackage{amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{longtable,array}
+\usepackage{hyperref}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\fint}{{-}\!\!\!\!\int}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\diam}{\mathrm{diam}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\title{Lean formalization of the\\
+\emph{Lecture notes on geometric rigidity\\ and Korn's inequality in elasticity}\\[2mm]
+\large Documentation of the formalized statements and of the deviations from the lecture notes}
+\author{Companion to the repository \texttt{rigidity}}
+\date{\today}
+% long Lean names cannot be hyphenated: allow wider spaces instead of overfull lines
+\sloppy
+\begin{document}
+\maketitle
+
+\section{Overview}
+
+The Lean project \lean{Rigidity} formalizes the content of the lecture notes \emph{Lecture notes on geometric rigidity and Korn's inequality in elasticity} by S.~Conti (2026); theorem numbers refer to these notes. The code is in
+\lean{Rigidity/}; Sobolev spaces are taken from the library \lean{Sobolev/DeGiorgi/}, which is the
+Sobolev part of the project \emph{DeGiorgi} of S.~Armstrong and J.~Kempe
+(\url{https://github.com/scottnarmstrong/DeGiorgi}, arXiv:2604.05984, Apache~2.0; see
+\lean{Sobolev/DeGiorgi/NOTICE}), adapted to the Mathlib version used here (see Section~\ref{secsobolev}).
+The Lean and Mathlib versions are pinned in \lean{lean-toolchain} and \lean{lake-manifest.json}.
+To see what is proved, two files suffice (Section~\ref{secshowcase}): \lean{Showcase/Statements.lean} imports only Mathlib and
+states the key results (Korn, geometric rigidity, the weighted Poincar\'e inequality, the Calder\'on--Zygmund estimate, and the failure
+of Korn and of geometric rigidity for $p=1$) in an elementary form, with self-contained definitions; \lean{MainResults.lean} collects
+the main theorems of the library in their strongest form, together with the definitions they use.
+
+Throughout, $E_n:=\R^n$ is \lean{Rigidity.E n := EuclideanSpace R (Fin n)}. As in the notes, the integrated estimates (Korn, FJM and all
+main results) use the Frobenius norm of matrices (\lean{Rigidity.fnorm}, or $\sum_{ij}M_{ij}^2$ for matrices of weak partial derivatives); some
+pointwise auxiliary statements (Theorem~1.1, Lemma~2.7) use the operator norm of linear maps, which only changes constants depending on $n$.
+
+\paragraph{Status.} Formalized (no \lean{sorry}; only the axioms \lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}).
+File names are relative to \lean{Rigidity/} unless a directory is given.
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}}
+Notes & Lean file, main statement\\\hline
+\endhead
+Thm.~1.1 (Liouville) & \lean{Liouville.lean}\newline\hspace*{1.5em}\lean{fderiv_eventuallyEq_of_isRotation}\\
+Thm.~2.1 (Korn), $p=2$ & \lean{Korn.lean}, \lean{KornAffine.lean}\newline\hspace*{1.5em}\lean{KornProof.korn}, \lean{korn_matrix}, \lean{korn_affine}\\
+Thm.~2.1 (Korn), $1<p<\infty$ & \lean{KornLp.lean}, \lean{KornAffineLp.lean}\newline\hspace*{1.5em}\lean{KornProof.korn_Lp}, \lean{korn_matrix_Lp},\newline\hspace*{1.5em}\lean{korn_affine_Lp}\\
+Lemma 2.4 (baby Korn) & \lean{BabyKorn.lean}\newline\hspace*{1.5em}\lean{BabyKorn.baby_korn}\\
+Lemma 2.5 (reduction to harmonic), $p=2$ & \lean{KornHarmonic.lean}\newline\hspace*{1.5em}\lean{KornHarmonic.korn_harmonic}\\
+Lemma 2.5, $1<p<\infty$ & \lean{KornHarmonicLp.lean}\newline\hspace*{1.5em}\lean{KornHarmonic.korn_harmonic_Lp}\\
+Lemma 2.7 (affine approx.\ in a cube) & \lean{KornCube.lean}\newline\hspace*{1.5em}\lean{Korn.korn_cube}\\
+Lemma 2.8 (Whitney covering) & \lean{Whitney.lean}\newline\hspace*{1.5em}\lean{Whitney.whitney_covering}\\
+Thm.~2.9 (weighted Poincar\'e) & \lean{Sobolev/WeightedPoincare*.lean}\newline\hspace*{1.5em}\lean{Sobolev.weighted_poincare(_sobolev)}\\
+Lemma 2.10 (1D weighted Poincar\'e) & \lean{Sobolev/Poincare1D.lean}\newline\hspace*{1.5em}\lean{Sobolev.weighted_poincare_1d}\\
+Thm.~3.1 (FJM), $p=2$ & \lean{FJM.lean}\newline\hspace*{1.5em}\lean{FJM.fjm}, \lean{fjm_lintegral}\\
+Thm.~3.1 (FJM), $1<p<\infty$ & \lean{FJMLp.lean}\newline\hspace*{1.5em}\lean{FJMLp.fjm_Lp}, \lean{fjm_lintegral_Lp}\\
+Thm.~3.1 with $R\in\SO(n)$, affine isometry & \lean{FJMAffine.lean}\newline\hspace*{1.5em}\lean{fjm_rotation_Lp}, \lean{fjm_affine_Lp}\\
+Lemma 3.2 (localization) & \lean{Localization.lean}\newline\hspace*{1.5em}\lean{Localization.localization}\\
+Lemma 3.3 (Piola) & \lean{Piola.lean}, \lean{PiolaWeak.lean}\newline\hspace*{1.5em}\lean{Piola.div_cof_jac_eq_zero}, \lean{Piola.weak_piola}\\
+Lemma 3.4 ($F^T\mathrm{cof}F=\det F\,\mathrm{Id}$) & \lean{Piola.lean}\newline\hspace*{1.5em}\lean{Piola.transpose_mul_cof}, \lean{cof_eq_self_of_rotation}\\
+Thm.~3.5 (Liouville 2) & \lean{Liouville2.lean}\newline\hspace*{1.5em}\lean{liouville2}, \lean{liouville2_affine}\\
+Lemma 3.6 (harmonic rigidity) & \lean{HarmonicRigidity.lean}\newline\hspace*{1.5em}\lean{Harmonic.harmonic_rigidity}\\
+Lemma 3.7 (interior estimate), $p=2$ & \lean{FJMInterior.lean}\newline\hspace*{1.5em}\lean{FJMInterior.fjm_interior}\\
+Lemma 3.7, $1<p<\infty$ & \lean{FJMLp.lean}\newline\hspace*{1.5em}\lean{FJMLp.fjm_interior_Lp}\\
+Thm.~3.8 (Lipschitz truncation), $p\ge1$ & \lean{Truncation.lean}\newline\hspace*{1.5em}\lean{Truncation.lipschitz_truncation(_vec)}\\
+Lemma 4.2 (lamination, boxes) & \lean{LaminateStep.lean}\newline\hspace*{1.5em}\lean{Laminate.exists_lamination_step}\\
+Thm.~4.3 (Korn fails in $L^1$) & \lean{LaminateKorn.lean}, \lean{LaminateSmooth.lean}\newline\hspace*{1.5em}\lean{Laminate.exists_korn_L1_counterexample},\newline\hspace*{1.5em}\lean{Laminate.exists_smooth_korn_L1_counterexample}\\
+FJM fails in $L^1$ (Section 4) & \lean{LaminateFJM.lean}\newline\hspace*{1.5em}\lean{Laminate.exists_smooth_fjm_L1_counterexample}\\
+Lemmas 4.4, 4.5 ($p=\infty$) & \lean{LinftyCounterexample.lean}\newline\hspace*{1.5em}\lean{Linfty.exists_smooth_korn_Linfty_counterexample},\newline\hspace*{1.5em}\lean{Linfty.exists_smooth_fjm_Linfty_counterexample}\\
+CZ estimate, $1<p<\infty$ (Section~\ref{seccz}) & \lean{CZLp.lean}, \lean{CZExtension.lean}\newline\hspace*{1.5em}\lean{CZ.helm_Lp}, \lean{CZ.exists_czField}
+\end{longtable}}
+
+Not formalized: Theorem~2.3 ($Du+Du^T=0$ in $\mathcal D'$ implies $D^2u=0$), Lemma~4.1 (the $\mathrm{O}(n)$ example), Lemma~4.2 for general polygonal sets
+(only boxes with coordinate normals, which is all that Theorem~4.3 needs), Theorem~3.8 on general Lipschitz sets (only $\R^n$ and cubes, which is all that Theorem~3.1 needs).
+
+Supporting files: \lean{Cube.lean} (open and closed sup-norm cubes, shared by several files), \lean{CubeQ.lean} (the cube $(0,r)^n$ of
+Lemma~2.7 as a centred cube), \lean{Mollifier.lean} (a radial bump, the Laplacian as a sum of second derivatives, generic convolution lemmas),
+\lean{HarmonicEstimates.lean} and \lean{Weyl.lean} (interior estimates and Weyl's lemma), \lean{HarmonicSplit.lean} (the $L^2$ harmonic split),
+\lean{LipschitzCube.lean} (cubes are uniformly Lipschitz sets).
+
+\section{Statements and deviations from the notes}
+
+\subsection*{Theorem 1.1 (Liouville)}
+A linear map $A$ is a rotation, \lean{IsRotation A}, if $\|Av\|=\|v\|$ for all $v$ and $\det A=1$; the bridge lemma
+\lean{isRotation_iff_toMatrix_mem_specialOrthogonalGroup} identifies this with $\SO(n)$ as a matrix group.
+\begin{theorem}
+Let $\Omega\subset\R^n$ be open, $u:\R^n\to\R^n$ with $u\in C^1(\Omega)$ and $Du(x)\in\SO(n)$ for all $x\in\Omega$. Then every
+$x\in\Omega$ has a neighbourhood in which $Du$ is constant (hence $D^2u=0$) and $u$ is affine.
+\end{theorem}
+\emph{Differences.} The proof follows the notes (local $1$-Lipschitz bound, local inverse via the inverse function theorem, local isometry), but the last step uses inner products:
+differentiating $|u(y)-u(z)|^2=|y-z|^2$ in $y$ and $z$ gives
+$\langle Du(z)k,Du(y)h\rangle=\langle k,h\rangle$, and surjectivity of $Du(y)$ gives $Du(z)=Du(y)$ (no transposes). The determinant condition is
+never used; the result holds in $\mathrm{O}(n)$. The statement is local (the function is only defined as a map on all of $\R^n$ but only its values on $\Omega$ matter).
+
+\subsection*{Lemma 2.4 (baby Korn)}
+The statement is $\int_\Omega|Du|^2\le 2\int_\Omega|Eu|^2$, $Eu=\frac12(Du+Du^T)$.
+In Lean the Sobolev spaces are scalar-valued, so a field $u=(u_1,\dots,u_d)$ is given by components $u_j\in W^{1,2}_0(\Omega)$
+and weak derivatives $G_{ij}=\partial_iu_j\in L^2(\Omega)$:
+\[
+\int_\Omega\sum_{i,j}G_{ij}^2\le 2\int_\Omega\sum_{i,j}\Big(\frac{G_{ij}+G_{ji}}2\Big)^2 .
+\]
+\emph{Differences.} $W^{1,2}_0(\Omega)$ is \emph{defined} (in the Sobolev library, \lean{MemH01}) as the set of $W^{1,2}$ functions that are limits of
+$C_c^\infty(\Omega)$ functions in the $W^{1,2}$ norm, not through traces; hence the density argument in the notes is built into the hypothesis. The proof
+is exactly that of the notes (identity $2|\mathrm{sym}\,D|^2=|D|^2+\sum_{ij}D_{ij}D_{ji}$, two integrations by parts, then limit).
+
+\subsection*{Lemma 2.7 (affine approximation in a cube)}
+With $Q_r=(0,r)^n$:
+\begin{lemma}
+Let $u\in C^1(\overline{Q_r};\R^n)$ and $\|Du+Du^T\|\le\delta$ on $Q_r$. Then there are $A\in\R^{n\times n}$, $b\in\R^n$ with
+$\|A+A^T\|\le 3n^3\delta$ and $|u(x)-(Ax+b)|\le 5n^5\,r\,\delta$ for all $x\in Q_r$.
+\end{lemma}
+\emph{Differences.} (a) The constants are explicit and crude. (b) \emph{The last step of the proof is different.} The notes show that the
+$n+1$ conditions $|w(y)\cdot(y-e_i)|\le C\delta$ are ``sufficiently independent'' by a convex hull and volume argument. In the formalization
+we use the explicit identity
+\[
+r\,\langle e_i,w(y)\rangle=\langle w(y),y-0\rangle-\langle w(y),y-re_i\rangle ,
+\]
+valid because $w:=u-a$ vanishes at the corners $0,re_1,\dots,re_n$ (here the cube is $(0,r)^n$ and $e_0=0$), which bounds each coordinate of $w(y)$ directly.
+(c) The estimate $|(x-y)\cdot(u(x)-u(y))|\le\delta|x-y|^2$ is proved in the open cube by the mean value theorem on segments and extended to the closed cube by continuity,
+so that no derivative on the boundary is needed. (d) $A$ is \emph{not} skew; only $\|A+A^T\|\le C\delta$ is recorded, as in the notes. (e) No rescaling to $r=1$ is performed.
+The $\|\cdot\|_{L^\infty}$ on the left of the notes is written as a pointwise bound.
+
+\subsection*{Lemma 2.8 (Whitney covering)}
+\begin{lemma}
+Let $\lambda>1$. There are $c\ge1$ and $C\in\mathbb N$ depending only on $n,\lambda$ such that for every open $\Omega\subsetneq \R^n$ there is a countable family of cubes
+$q_j=x_j+(-r_j,r_j)^n$, $Q_j=x_j+(-\lambda r_j,\lambda r_j)^n$ with:
+(i) $\Omega=\bigcup_j\overline{q_j}=\bigcup_j\overline{Q_j}$; (ii) every point lies in at most $C$ of the $Q_j$; (iii) if $y\in Q_j$ then
+$r_j/c\le\dist(y,\Omega^c)\le c\,r_j$; (iv) the $q_j$ are pairwise disjoint.
+\end{lemma}
+In Lean: \lean{Whitney.whitney_covering}, with $c=3n(\lambda+1)$, $C=\lceil((\lambda+1)c^2)^n\rceil$, parameter named \lean{lam}.
+\emph{Differences.} (a) $\Omega$ is only assumed open with nonempty complement, not bounded; therefore the dyadic scale is indexed by $k\in\mathbb Z$ (not $\ell_k=2^{-k}\mathrm{diam}\,\Omega$).
+(b) The selection rule differs: a dyadic cube of side $2^k$ is kept if it is maximal among those with $n(\lambda+1)2^{k}/2\le\dist(\text{centre},\Omega^c)$ (Euclidean distance at the centre),
+instead of the condition with the sup-distance in the notes. (c) The finite overlap (ii) is proved by a volume argument instead of counting scales.
+(d) In the proof of Theorem~2.1 the notes use the cubes $x_j+(-r_j/2,r_j/2)^n\subset x_j+(-r_j,r_j)^n\subset x_j+(-2r_j,2r_j)^n$,
+i.e.\ the lemma with $\lambda=4$ and radii $r_j/2$; the Lean proof uses the same three cubes with radii $\rho_j,2\rho_j,4\rho_j$.
+
+\subsection*{Interior estimate for harmonic functions (proof of Theorem 2.1, ``harmonic part'')}
+The notes use, for $w$ harmonic and an affine $a$, the estimate $|D^2w(y)|\le c\,r^{-2}\fint_{Q'}|w-a|$ for $y$ in the smaller cube.
+\begin{lemma}
+There is $C=C(n)$ such that if $w$ is harmonic in a neighbourhood of the closed cube $x_0+[-r,r]^n$, $a$ is affine and $y\in x_0+(-r/2,r/2)^n$, then
+$\|D^2w(y)\|\le C\,r^{-2}\fint_{x_0+(-r,r)^n}|w-a|\,dx.$
+\end{lemma}
+In Lean: \lean{Harmonic.norm_fderiv_fderiv_le_of_harmonic_cube}; a variant needing harmonicity only in the open cube (and integrability of $w-a$) is
+\lean{norm_fderiv_fderiv_le_open}. Scalar-valued; the vector case is componentwise.
+\emph{Differences.} Mathlib has no mean value property for harmonic functions in $\R^n$ (only in $\C$), so it was proved
+(\lean{Harmonic.mean_value_bump}): for a radial bump $\varphi(z)=f(|z|^2)$ with $f=2F'$, one differentiates $\rho\mapsto\int w(y+\rho z)\varphi(z)\,dz$ and integrates by parts,
+which avoids spheres and the divergence theorem. The estimate is then obtained by writing $w=w\ast\psi_R$ (a smooth kernel) and differentiating the convolution twice;
+the affine function is removed by applying this to $w-a$. The sup of $\|D^2\varphi\|$ is replaced by a fixed constant depending only on $n$.
+The $L^p$ consequence used in the notes, $r_j^p\int_{q_j}|D^2w|^p\le c\int_{Q_j}|Ew|^p$, is proved in the assembly of Theorem~2.1
+(\lean{KornProof.hessSq_le_cube} for $p=2$, \lean{hessSq_rpow_le_cube} for $1<p<\infty$; see below).
+
+\subsection*{Weyl's lemma (needed in Lemma 2.5 to make the Dirichlet minimizer a classical harmonic function)}
+The notes say that the minimizer $w$ of the Dirichlet integral is ``smooth inside $\Omega$''; this is Weyl's lemma, which is not in Mathlib.
+\begin{theorem}[Weyl]
+Let $\Omega$ be open, $f\in L^1_{\mathrm{loc}}(\Omega)$ with $\int_\Omega f\Delta\varphi=0$ for all $\varphi\in C^\infty_c(\Omega)$. Then there is $g\in C^\infty(\Omega)$ with
+$\Delta g=0$ and $g=f$ a.e.\ in $\Omega$.
+\end{theorem}
+In Lean: \lean{Weyl.weyl} (and \lean{weyl_harmonic} with Mathlib's \lean{HarmonicOnNhd}). The energy variant (\lean{weyl_of_energy}): if $f$ has weak gradient $G$ and
+$\int_\Omega G\cdot D\varphi=0$ for all test functions $\varphi$, then $f$ is weakly harmonic, hence a.e.\ equal to a harmonic function; this is the form in which
+the minimizer of the Dirichlet integral will be used. \emph{Proof} (different from the one in the usual textbooks, which uses the mean value property):
+for a radial mollifier $\psi_\rho$ one has $\partial_\rho\psi_\rho=-\rho^{-1}\Delta\Psi_\rho$ with $\Psi_\rho$ a compactly supported potential; hence
+$\rho\mapsto(f\ast\psi_\rho)(x)$ has zero derivative as soon as $f$ is weakly harmonic, i.e.\ $f\ast\psi_\rho$ is independent of $\rho$;
+the common value is smooth and harmonic, and equals $f$ a.e.\ by the Lebesgue differentiation theorem. \emph{Technical remark:} in the current Mathlib, \lean{(top : ENat)}
+means $C^\infty$ for functions but \lean{(top : WithTop ENat)} means analytic; smoothness is stated with \lean{infty}.
+
+
+\subsection*{Section 3: Piola identity, Frobenius norm, harmonic rigidity}
+\paragraph{Piola (\lean{Piola.lean}, \lean{PiolaWeak.lean}; Mathlib only).} $\mathrm{cof}\,F:=(\mathrm{adj}\,F)^T$. For $u\in C^2$: $\sum_j\partial_j(\mathrm{cof}\,Du)_{aj}=0$
+(\lean{Piola.div_cof_jac_eq_zero}). Weak version (\lean{Piola.weak_piola}): if $u$ has a locally bounded weak Jacobian $G$ on $\Omega$
+(\lean{IsWeakJacobian}), then $\int\sum_j(\mathrm{cof}\,G)_{aj}\partial_j\varphi=0$ for all $\varphi\in C_c^\infty(\Omega)$.
+\emph{Differences:} the notes state it for $W^{1,n-1}_{\rm loc}$; we prove it for $W^{1,\infty}_{\rm loc}$ (all that is needed), by mollification and dominated convergence.
+\paragraph{Frobenius norm (\lean{Frobenius.lean}).} \lean{fnorm} is the Frobenius norm of a linear map, \lean{distSO F} the Frobenius distance to $\SO(n)$ (an infimum; a closest rotation exists, $\SO(n)$ being compact).
+\paragraph{Lemma 3.6 (\lean{Harmonic.harmonic_rigidity}).} For $p\ge1$ there is $c(n,p)$ such that for $w$ harmonic in $Q=(-2,2)^n$ with $Dw\in L^p(Q)$ there is $A$ with
+$\|Dw-A\|_{L^p(q)}\le c\|\mathrm{dist}(Dw,\SO(n))\|_{L^p(Q)}$, $q=(-\frac12,\frac12)^n$.
+\emph{Differences.} (a) The notes conclude with the $L^p$ Korn inequality on a cube; we only have the sup-norm \lean{Korn.korn_cube}. Instead: $\mathrm{sym}\,Dw-\mathrm{Id}$ is harmonic with $L^1$ norm $\lesssim\delta$,
+hence small in sup norm; \lean{korn_cube} gives $w-x$ uniformly close to an affine map; the Hessian estimate \lean{norm_fderiv_fderiv_le_of_harmonic_cube} gives $|D^2w|\lesssim\delta$ on $q$.
+(b) The whole chain is run for $\delta=\int_Q\mathrm{dist}(Dw,\SO(n))$ ($L^1$) and the $L^p$ statement follows by Jensen; case split $\delta\ge1$/$\delta\le1$. (c) The rotation $R$ is not substituted into $w$ ($w\mapsto R^Tw$); it is kept in $\mathrm{symPart}_R F=R^TF+(R^TF)^T-2$.
+(d) Different nested cubes (radii $\frac12,1,\frac54,\frac32,\frac74,\frac{15}8,2$), constants not explicit. (e) Harmonic functions are $C^\infty$ (\lean{contDiffOn_of_harmonic}; Mathlib's \lean{HarmonicOnNhd} only gives $C^2$).
+
+
+\subsection*{Harmonic split (core of Lemma 2.5 and of the case $p=2$ of Lemma 3.7)}
+\lean{HarmonicSplit.harmonic_split}: for $\Omega$ open and bounded, $u\in W^{1,2}(\Omega)$ with weak gradient $G$, and $f\in L^2(\Omega;\R^n)$ with $\Delta u=\operatorname{div}f$ weakly, there are $w\in C^\infty(\Omega)$ harmonic and $z\in H^1_0(\Omega)$ with $u=w+z$ a.e.\ and $\|Dz\|_2\le\|f\|_2$ (and $Dw=G-Dz$). Scalar-valued; vector fields componentwise.
+\emph{Differences.} The notes minimize the Dirichlet integral on $u+W^{1,2}_0$ with boundary traces. We instead take $Dz$ to be the $L^2$-orthogonal projection of $f$ onto the closure of $\{\nabla\varphi:\varphi\in C_c^\infty(\Omega)\}$; the Poincar\'e inequality for $C_c^\infty$ functions on bounded sets (proved directly by integrating $x_0\varphi^2$ by parts) makes the approximants converge in $W^{1,2}$,
+so $z\in H^1_0$ by the definition used in the Sobolev library. Then $w=u-z$ is weakly harmonic and Weyl's lemma applies.
+
+
+\subsection*{Lemma 2.5 (reduction to harmonic functions), $p=2$}
+\lean{KornHarmonic.korn_harmonic}: for $\Omega$ open bounded and $u\in W^{1,2}(\Omega;\R^d)$ there are $w$ with harmonic $C^\infty$ components and $z\in H^1_0$ with $u=w+z$ a.e.\ and
+$\int|Dz|^2=\int|Du-Dw|^2\le(4+d^2)\int|Eu|^2$. Obtained from the harmonic split with $f=2Eu-\mathrm{Id}\,\mathrm{Tr}\,Eu$; the identity $\Delta u_j=\operatorname{div}f_j$ is checked weakly by two weak integrations by parts.
+\emph{Differences.} This is the case $p=2$; for $1<p<\infty$ see \lean{korn_harmonic_Lp} in Section~\ref{seccz}. Only the bound on
+$Du-Dw$ of Lemma~2.5 is formalized, which is what the proof of Theorem~2.1 uses; the bound on $u-w$ is not needed, since the affine
+form~(2.2) is obtained from~(2.1) by the Poincar\'e inequality on $\Omega$ (\lean{korn_affine}, see below).
+$|2E-\mathrm{Id}\,\mathrm{tr}E|^2=4|E|^2+(d-4)\mathrm{tr}^2\le(4+d^2)|E|^2$.
+
+
+\subsection*{Theorem 2.9 (weighted Poincar\'e)}
+We follow the proof of Theorem~5.5 of Conti--Zwicknagl (S.~Conti, B.~Zwicknagl, Arch.\ Ration.\ Mech.\ Anal.\ \textbf{247} (2023), 63, Section~5), which gives a constant depending only on $n,p,L,R$ for $(L,R)$-Lipschitz sets.
+Files in \lean{Sobolev/}: \lean{LipschitzSet.lean} (Definition 5.1 there, Definition~A.1 of the notes, \lean{IsLipschitzSet L R Ω}), \lean{Poincare1D.lean} (Lemma 5.6, 1D),
+\lean{PoincareBox.lean} (Poincar\'e for $C^1$ functions on boxes, constant $(d\cdot\text{max side})^p$ independent of the aspect ratio),
+\lean{ChartCoordinates.lean}, \lean{WeightedPoincareBoundary.lean} (Lemma 5.7), \lean{WeightedPoincareLocal.lean} (the local estimate in the proof of Theorem~5.5),
+\lean{ChainBound.lean} (chain argument), \lean{WeightedPoincare.lean}:
+\begin{theorem}[\lean{Sobolev.weighted_poincare}, \lean{Sobolev.poincare_lipschitzSet}]
+Let $\Omega\subset\R^d$ be a preconnected $(L,R)$-Lipschitz set, $p\ge1$, $u\in C^1(\Omega)$. Then there is $\alpha\in\R$ with
+$\int_\Omega|u-\alpha|^p\le C\int_\Omega\dist^p(x,\partial\Omega)|Du|^p$ and hence $\int_\Omega|u-\alpha|^p\le C\operatorname{diam}(\Omega)^p\int_\Omega|Du|^p$, with the explicit constant
+$C=$ \lean{weightedPoincareConst d p (max L 1) R}.
+\end{theorem}
+\emph{Differences.}
+(i) The core proof is for $C^1(\Omega)$ functions (integrals in $[0,\infty]$, so no integrability assumption). For $1\le p<\infty$ it is extended to $W^{1,p}_\mathrm{loc}(\Omega)$
+(\lean{weighted_poincare_sobolev}, \lean{poincare_lipschitzSet_sobolev} in \lean{WeightedPoincareSobolev.lean}: $u$ and its weak gradient $G$ in $L^p(K)$ for all compact $K\subset\Omega$,
+right-hand side $\int_\Omega\dist^p(x,\partial\Omega)|G|^p$, same constant) by approximation and Fatou, not inside the proof: Meyers--Serrin
+(\lean{exists_contDiffOn_approx}, \lean{MeyersSerrin.lean}, with a partition of unity in \lean{PartitionOfUnity.lean}) gives $v_k\in C^\infty(\Omega)$ with
+$\int_\Omega|v_k-u|^p+\int_\Omega|Dv_k-G|^p\to0$ (global errors, although only $u\in W^{1,p}_\mathrm{loc}$); the constants $\alpha_k$ of $v_k$ are bounded by comparison on a fixed ball, and Fatou along
+a subsequence concludes; $u\in L^p(\Omega)$ is a consequence. The case $p=1$ is included: the library's approximation theorems were relaxed from $p>1$ to $p\ge1$ (mollification converges in $L^1$).
+(ii) Definition~A.1 of the notes (Definition 5.1 there) is stated coordinate-free: instead of an isometry $A_x$ and $f_x:\R^{n-1}\to\R$, a unit vector $\nu$ and an $L$-Lipschitz $f:\R^n\to\R$ constant along $\nu$, with $B_\varepsilon(x)\cap\Omega=B_\varepsilon(x)\cap\{\langle\nu,y\rangle<f(y)\}$.
+(iii) Lemma 5.7 is proved for $r\le\varepsilon/(16dL)$, $L\ge1$, with a cube cross-section instead of a ball; the interior pieces use boxes (not balls) of half-side $\rho$ with $\dist(x,\partial\Omega)\ge(d+1)\rho$.
+(iv) Scale $\rho=\varepsilon/(16dL(d+2))$ (paper: $\varepsilon/(12(L+1))$), cover of $\overline\Omega$ by balls of radius $\rho/2$ centred in $\overline\Omega$ with at most $(1+64dL(d+2)R)^d$ balls (maximal separated set and a volume packing bound instead of Vitali);
+overlapping balls are compared on $\Omega\cap B_{\rho/2}(z)$, whose measure is bounded below by the cone condition (\lean{volume_inter_ball_ge}).
+(v) The chain argument is abstract (\lean{chain_bound}: finitely many open sets covering a preconnected set, intersection graph, path of length $<\#t$).
+(vi) The case $L<1$ is reduced to $L=1$ by monotonicity.
+(vii) Vector-valued versions (\lean{WeightedPoincareVector.lean}) for $u:\Omega\to\R^k$ (\lean{EuclideanSpace ℝ ι}), componentwise via $|v|^p\le k^{p-1}\sum_i|v_i|^p$:
+\lean{weighted_poincare_vector}, \lean{poincare_lipschitzSet_vector} ($C^1$, operator norm of $Du$, constant $k^pC$) and
+\lean{weighted_poincare_sobolev_vector}, \lean{poincare_lipschitzSet_sobolev_vector} ($W^{1,p}_\mathrm{loc}$, $p\ge1$, right-hand side $\sum_i\int\dist^p|G_i|^p$ with $G_i$ the weak gradient of $u_i$, constant $k^{p-1}C$).
+
+\subsection*{Theorem 2.1 (Korn), $p=2$}
+\lean{KornProof.korn} (\lean{Korn.lean}): for every $d\ge1$, $L\ge0$, $R$ there is $C=C(d,L,R)$ such that for every preconnected $(L,R)$-Lipschitz set $\Omega$,
+every $u$ with components in $L^2(\Omega)$ and weak partial derivatives $G_{ij}=\partial_iu_j\in L^2(\Omega)$ there is a skew matrix $A$ with
+$\int_\Omega|G-A|^2\le C\int_\Omega|(G+G^T)/2|^2$ (Frobenius norms); \lean{KornProof.korn_matrix} is the same with $A$ arbitrary (the form (2.1)).
+Proof as in the notes, split as follows:
+\lean{KornHarmonicCube.lean} (\lean{hessSq_le_cube}): for $w$ harmonic on $x+[-4r,4r]^n$ and $y\in x+(-r,r)^n$,
+$|D^2w(y)|^2\le C r^{-(n+2)}\int_{x+(-4r,4r)^n}|Ew|^2$ (sup bound for the harmonic $Ew$ on the cube of half-side $2r$, \lean{korn_cube} there, interior Hessian estimate);
+\lean{KornWhitney.lean} (\lean{lintegral_dist_sq_hessSq_le}): $\int_\Omega\dist^2(x,\Omega^c)|D^2w|^2\le C\int_\Omega|Ew|^2$ (Whitney with $\lambda=4$, finite overlap);
+\lean{KornPoincare.lean} (\lean{lintegral_grad_sub_le}): weighted Poincar\'e applied to $Dw\in\R^{n\times n}$;
+\lean{WeakClassical.lean}: on open $\Omega$ the weak derivatives of a $C^1(\Omega)$ function are the classical ones (used to identify $G-G_z$ with $Dw$).
+Deviations: (i) the notes' estimate $|D^2w|\le c r_j^{-1}\fint_{Q_j}|Ew|$ is used in the squared form via the $L^2$ sup bound for harmonic functions;
+(ii) the Remark's passage to a skew matrix is done pointwise ($|G-\hat A|^2\le2|G-A|^2+2|(G+G^T)/2|^2$, $\hat A=(A-A^T)/2$), so no $|\Omega|$ factor appears;
+(iii) the constant is scale invariant (depends only on $d,L,R$).
+Affine variant (2.2): \lean{KornProof.korn_affine} (\lean{KornAffine.lean}): with $a(x)_j=\sum_iA_{ij}x_i+b_j$, $A$ skew,
+$\int_\Omega|u-a|^2\le C\,\diam(\Omega)^2\int_\Omega|Eu|^2$ and $\int_\Omega|Du-A|^2\le C\int_\Omega|Eu|^2$, $C=C(d,L,R)$
+(so the notes' $c(\Omega)$ is $C(1+\diam(\Omega)^2)$); proof: \lean{korn}, then the vector Poincar\'e inequality for $u-Ax$
+(\lean{hasWeakPartialDeriv_sub}: weak derivatives of differences, which the library lacked).
+For $1<p<\infty$ see \lean{KornProof.korn_Lp} at the end of Section~\ref{seccz}.
+
+\subsection*{Theorem ``Liouville 2'' (Section 3)}
+\lean{Rigidity.liouville2} (\lean{Liouville2.lean}): for $\Omega$ open and $u$ locally Lipschitz on $\Omega$ with $Du\in\SO(n)$ a.e.\ ($Du$ the classical derivative, which exists a.e.\ by Rademacher),
+$u\in C^\infty(\Omega)$, $Du\in\SO(n)$ everywhere, $D^2u=0$, and $u$ is locally affine; \lean{liouville2_affine}: for connected $\Omega$, $u(y)=u(x_0)+R(y-x_0)$ with $R\in\SO(n)$.
+Proof: the notes' first proof (cofactor of a rotation, weak Piola, Weyl's lemma, Liouville 1), done on balls after a Lipschitz extension (\lean{LipschitzOnWith.extend_finite_dimension}).
+\emph{Differences.} $W^{1,\infty}_{\rm loc}$ (locally Lipschitz) instead of $W^{1,\infty}$; stronger conclusion. Unlike Liouville 1, $\det Du=1$ is used ($\mathrm{cof}\,R=R$).
+
+\subsection*{Lemma 3.2 (localization, \lean{lemmamollify})}
+\lean{Localization.localization} (\lean{Localization.lean}), all $p\ge1$, $\lambda>1$: for a preconnected $(L,R)$-Lipschitz set $\Omega$, any a.e.\ strongly measurable $F:\Omega\to\R^{n\times n}$ and $f\ge0$ such that
+every pair of cubes $x+(-r,r)^n\subset x+(-\lambda r,\lambda r)^n\subseteq\Omega$ admits $A$ with $\int_{x+(-r,r)^n}|F-A|^p\le C_*\int_{x+(-\lambda r,\lambda r)^n}f^p$, there is $A$ with $\int_\Omega|F-A|^p\le C\int_\Omega f^p$, $C=C(n,p,\lambda,C_*,L,R)$.
+\emph{Differences.} (i) As in the notes (where the lemma is stated for a general $g$), $F$ need not be a gradient. (ii) Whitney covering (\lean{whitney_covering}) with $2\lambda$ and the radii of our Whitney lemma; the partition of unity
+(\lean{WhitneyPartition.lean}: products of 1D bumps, normalized, $|D\theta_j|\le K/r_j$ from the comparability of neighbouring radii) is supported in $x_j+(-2r_j,2r_j)^n$ and the hypothesis is applied there.
+(iii) $G=\sum_j\theta_jA_j$ is built in $\R^{n\times n}\cong$ \lean{EuclideanSpace ℝ (Fin n × Fin n)} and the vector weighted Poincar\'e inequality (\lean{weighted_poincare_vector}, $C^1$ version) is applied to it. (iv) Lower Lebesgue integrals throughout.
+
+\subsection*{Lemma 3.7 (interior estimate), $p=2$}
+\lean{FJMInterior.fjm_interior}: there is $c(n)$ such that for $u\in W^{1,2}(x_0+(-2r,2r)^n;\R^n)$ there is $A$ with $\int_{x_0+(-r/2,r/2)^n}|Du-A|^2\le c\int_{x_0+(-2r,2r)^n}\dist^2(Du,\SO(n))$
+($Du$ = \lean{jacL G}, the Jacobian assembled from the weak partials). Ingredients: \lean{TruncationSO.lean} (truncation with $\lambda=2\sqrt n$, $|F|\ge2\sqrt n\Rightarrow|F|\le2\dist(F,\SO(n))$),
+\lean{PiolaSplit.lean} (for Lipschitz $v$: weak Piola $\Rightarrow\Delta v=\operatorname{div}(Dv-\mathrm{cof}\,Dv)$, harmonic split componentwise), \lean{CofDist.lean} ($|F-\mathrm{cof}F|\le c(n,M)\dist(F,\SO(n))$ for $|F|\le M$, via Lipschitz continuity of $\mathrm{cof}$ on bounded sets and $\mathrm{cof}R=R$),
+\lean{HarmonicRigidityScaled.lean} (Lemma 3.6 on arbitrary cubes).
+\emph{Differences.} No rescaling of $u$ to $r=1$: all ingredients are stated on arbitrary cubes (only the smooth harmonic $w$ is rescaled, inside Lemma 3.6). The truncation is done first and the bounded case is applied to the truncation $v$ (as in the notes). Constants not explicit.
+\lean{fjm_interior_lintegral} is the corollary in the shape of Lemma 3.2 with $\lambda=4$.
+
+\subsection*{Theorem 3.1 (Friesecke--James--M\"uller), $p=2$}
+\lean{FJM.fjm} (\lean{FJM.lean}): for $L\ge0$, $R$ there is $C=C(n,L,R)$ such that for every preconnected $(L,R)$-Lipschitz $\Omega$ and $u\in W^{1,2}(\Omega;\R^n)$ (components and weak partials in $L^2$)
+there is $A\in\R^{n\times n}$ with $\int_\Omega|Du-A|^2\le C\int_\Omega\dist^2(Du,\SO(n))$ (Frobenius norm). Proof: Lemma 3.7 and Lemma 3.2 with $\lambda=4$. \lean{fjm_lintegral}: same with lower integrals.
+\emph{Differences.} For $1<p<\infty$ see \lean{FJMLp.fjm_Lp} at the end of Section~\ref{seccz}.
+\emph{Rotation and affine isometry} (\lean{FJMAffine.lean}, the remark after Theorem~3.1): \lean{fjm_rotation}, \lean{fjm_rotation_Lp},
+\lean{fjm_rotation_lintegral_Lp} give $R\in\SO(n)$ with $\int_\Omega|Du-R|^p\le C\int_\Omega\dist^p(Du,\SO(n))$: take a closest rotation $R$ to the
+matrix $A$ of Theorem~3.1; pointwise $\dist(A,\SO(n))\le|Du-A|+\dist(Du,\SO(n))$ and $|Du-R|\le|Du-A|+\dist(A,\SO(n))$, and the $p$-th powers
+are integrated (with lower integrals, so no division by $|\Omega|$). \lean{fjm_affine}, \lean{fjm_affine_Lp}, \lean{fjm_affine_lintegral_Lp} add $b\in\R^n$ with
+$\int_\Omega|u-(Rx+b)|^p\le C\diam(\Omega)^p\int_\Omega\dist^p(Du,\SO(n))$, by the vector Poincar\'e inequality for $u-Rx$, as in \lean{korn_affine_Lp}.
+
+\subsection*{Theorem 3.8 (Lipschitz truncation)}
+\begin{theorem}
+Let $n\ge1$, $m\ge 1$, $1\le p<\infty$, $\Omega=\R^n$ or $\Omega$ an open cube. There is $C=C(n,m,p)$ such that for
+$u\in W^{1,p}(\Omega;\R^m)$ and $\lambda>0$ there is a $C\lambda$-Lipschitz $v:\R^n\to\R^m$ with
+$|\{x\in\Omega: u\ne v\}|\le C\lambda^{-p}\int_{\Omega\cap\{|Du|>\lambda\}}|Du|^p$ and
+$\int_\Omega|Du-Dv|^p\le C\int_{\Omega\cap\{|Du|>\lambda\}}|Du|^p$.
+\end{theorem}
+Lean: \lean{Rigidity.Truncation.lipschitz_truncation} (scalar, $Dv$ = classical gradient \lean{grad v}) and
+\lean{lipschitz_truncation_vec} ($|Du|$ Frobenius, \lean{matNorm}).
+\emph{Differences.} (1) Averages are taken in $L^p$ (maximal function of $|Du|^p$ at level $(2\lambda)^p$) and the
+$L^p$ Poincar\'e inequality on boxes is used, so no reduction to $p=1$ is needed (all $p\ge1$ are treated directly).
+(2) Sup-norm cubes instead of balls; for $x\in\Omega$, $0<r\le$ side, $\Omega\cap Q_r(x)$ is a box with sides in $[r,2r]$
+(\lean{TruncationGeom.lean}), which gives the density bound and a uniform Poincar\'e inequality (\lean{Sobolev/PoincareBoxSobolev.lean},
+from the $C^1$ box inequality by Meyers--Serrin). The largest scale is the side of the cube, where $\Omega\cap Q_r(x)=\Omega$; no reflection needed.
+(3) The core arguments are stated abstractly (\lean{TruncationBad.lean}: Vitali covering with factor $3$ via Mathlib's
+\lean{Vitali.exists_disjoint_subfamily_covering_enlargement}; \lean{TruncationLip.lean}: Lipschitz bound off the bad set for open convex $\Omega$
+with density and Poincar\'e hypotheses, Lebesgue differentiation on cubes). (4) For $\Omega=\R^n$ there is no maximal scale; above
+a radius depending on $\int|Du|^p$ no point is bad, which gives the global bound. (5) Extension: McShane (\lean{LipschitzOnWith.extend_real}),
+componentwise for $m>1$ (loses a factor $m$ in the constant). (6) $Du=Dv$ a.e.\ on $\{u=v\}$: weak derivatives of Lipschitz functions
+(\lean{Sobolev/LipschitzWeak.lean}, from Mathlib's Rademacher theorem) and Stampacchia's zero-set theorem for $W^{1,1}_{\mathrm{loc}}$
+(\lean{Sobolev/ZeroSetP.lean}; the library version was for $p=2$ only).
+
+\section{The showcase: main statements in plain Mathlib}\label{secshowcase}
+The file \lean{Showcase/Statements.lean} imports only Mathlib and states the key results in an elementary form, with short self-contained
+definitions; a reader who wants to check \emph{what} has been proved should read this file. All maps are classically differentiable,
+$Du(x)$ is the Jacobian matrix (from \lean{fderiv}), $|\cdot|$ is the Frobenius norm of matrices, $\dist(\cdot,\SO(n))$ is the distance from
+\lean{Matrix.specialOrthogonalGroup}, and integrals are lower Lebesgue integrals (so that no integrability has to be assumed for them to make sense).
+Constants are positive.
+
+\paragraph{Lipschitz domains (\lean{IsLipschitzDomain}).} $\Omega\subseteq\R^n$ is open and bounded, and for every $x\in\partial\Omega$ there are
+$r>0$, a unit vector $\nu$ and a Lipschitz function $g$ with $B_r(x)\cap\Omega=B_r(x)\cap\{y:\langle\nu,y\rangle<g(y-\langle\nu,y\rangle\nu)\}$;
+since $y-\langle\nu,y\rangle\nu$ is the projection onto $\nu^\perp$, this is the usual graph condition over a hyperplane. Connectedness is assumed separately.
+
+\paragraph{Korn's inequality (\lean{KornStatement}, Theorem~2.1).} For $1<p<\infty$ and every connected bounded Lipschitz domain $\Omega\subseteq\R^n$
+there is $C=C(n,p,\Omega)>0$ such that for every $u\in C^1(\Omega;\R^n)$ with $\int_\Omega|Du|^p<\infty$ there is a skew-symmetric matrix $A$ with
+\[\int_\Omega|Du-A|^p\le C\int_\Omega\Big|\frac{Du+Du^T}2\Big|^p.\]
+No regularity up to the boundary is assumed.
+
+\paragraph{Geometric rigidity (\lean{FJMStatement}, Theorem~3.1).} In the same setting, for every $u\in C^1(\Omega;\R^n)$ there is $R\in\SO(n)$ with
+\[\int_\Omega|Du-R|^p\le C\int_\Omega\dist^p(Du,\SO(n)).\]
+No integrability is assumed: if the right-hand side is finite, then $Du\in L^p(\Omega)$, since $|Du|\le\dist(Du,\SO(n))+\sqrt n$ and $\Omega$ is bounded.
+
+\paragraph{Weighted Poincar\'e inequality (\lean{WeightedPoincareStatement}, Theorem~2.9).} For $1\le p<\infty$ and every connected bounded Lipschitz
+domain $\Omega\subseteq\R^n$ there is $C>0$ such that for every $u\in C^1(\Omega)$ there is $b\in\R$ with
+\[\int_\Omega|u-b|^p\le C\int_\Omega\dist^p(x,\partial\Omega)\,|Du|^p.\]
+Both sides may be infinite; no integrability is assumed.
+
+\paragraph{Calder\'on--Zygmund estimate (\lean{CalderonZygmundStatement}, Theorem~2.6).} For $1<p<\infty$ there is $C>0$ such that for every
+$\varphi\in C^\infty_c(\R^n)$ and all $i,j$
+\[\int_{\R^n}|\partial_i\partial_j\varphi|^p\le C\int_{\R^n}|\Delta\varphi|^p.\]
+
+\paragraph{Korn's inequality fails for $p=1$ (\lean{KornL1CounterexampleStatement}, Theorem~4.3).} For every $n\ge2$ and every $C$ there is a smooth
+$u:\R^n\to\R^n$ such that, with $Q=(0,1)^n$, $C\int_Q|(Du+Du^T)/2|<\int_Q|Du-A|$ for every matrix $A$.
+
+\paragraph{Geometric rigidity fails for $p=1$ (\lean{FJML1CounterexampleStatement}, Section~4).} For every $n\ge2$ and every $C$ there is a smooth
+$v:\R^n\to\R^n$ with $C\int_Q\dist(Dv,\SO(n))<\int_Q|Dv-A|$ for every matrix $A$.
+
+\paragraph{The main results in their strongest form.} \lean{MainResults.lean} contains the main theorems of the library, with the definitions they use
+(restated in the file and checked by \lean{rfl} against the library ones): Korn and FJM in affine form and the weighted Poincar\'e inequality, with
+$C=C(n,p,L,R)$ on connected $(L,R)$-Lipschitz sets and $W^{1,p}$ functions (Theorem~A.2 of the notes); the $L^p$ bound of the Helmholtz projection;
+Lipschitz truncation; Liouville's theorem for Lipschitz maps; and the counterexamples for $p=1$ and $p=\infty$ (\lean{korn_counterexample},
+\lean{fjm_counterexample}), $C\|(Du+Du^T)/2\|_{L^p(Q)}<\|Du-A\|_{L^p(Q)}$, resp.\ $C\|\dist(Dv,\SO(n))\|_{L^p(Q)}<\|Dv-A\|_{L^p(Q)}$ for all $A$,
+stated with Mathlib's $L^p$ norm \lean{eLpNorm} (the essential supremum for $p=\infty$) and the elementary definitions of
+\lean{Showcase/Statements.lean}.
+
+\section{Derivation of the showcase statements}\label{secshowcaseproofs}
+\lean{Showcase/Proofs.lean} derives the showcase statements from the library and prints the axioms used (only \lean{propext},
+\lean{Classical.choice}, \lean{Quot.sound}). This is bookkeeping, not part of what a reader has to check.
+
+\emph{Lipschitz domains.} The bridge \lean{exists_isLipschitzSet}: a bounded Lipschitz domain is an $(L,R)$-Lipschitz set for some $L$, $R$
+($\partial\Omega$ is compact, so finitely many half balls $B_{r_i/2}(x_i)$ cover it; then $L=\max L_i$, $\varepsilon=\min r_i/2$, since
+$B_\varepsilon(x)\subseteq B_{r_i}(x_i)$ for $x\in B_{r_i/2}(x_i)$, and $R=(\diam\Omega+1)/\varepsilon$).
+
+\emph{The statements.} Korn is \lean{korn_eLpNorm} (which needs only $u\in L^1_{\mathrm{loc}}$); FJM is \lean{fjm_rotation_lintegral_Lp}
+applied to $u-a$, with $u-a\in L^p$ by the Poincar\'e inequality; the weighted Poincar\'e inequality is \lean{Sobolev.weighted_poincare}; the
+Calder\'on--Zygmund estimate is \lean{helm_Lp}: the Helmholtz projection of $(\Delta\varphi)e_j$ is $\nabla\partial_j\varphi$, since
+$\nabla\partial_j\varphi$ is the gradient of a test function and $\int\Delta\varphi\,\partial_j\eta=\int\nabla\partial_j\varphi\cdot\nabla\eta$ for all
+test functions $\eta$. The counterexamples are those of Section~\ref{seclaminates}. The constants of the library are made positive by adding~$1$.
+
+\emph{Counterexamples in \lean{MainResults.lean}.} They are proved in \lean{Showcase/Proofs.lean} (\lean{korn_counterexample_Lp},
+\lean{fjm_counterexample_Lp}): for $p=1$ they are the showcase statements; for $p=\infty$ the pointwise bounds of the library give the bound on
+the essential supremum, and the point of the open cube where $|Du-A|$ is large gives, by continuity of $Du$, a ball of positive measure.
+
+\emph{Not in the showcase.} The statements on cubes with $C=C(n,p)$ (cubes are uniformly Lipschitz, \lean{LipschitzCube.lean}, $L=n+1$,
+$R=8n+1$) and the affine versions (\lean{korn_affine_Lp}, \lean{fjm_affine_Lp}) are in the library and in \lean{MainResults.lean}.
+
+\section{Calder\'on--Zygmund estimates and the case $p\neq2$}\label{seccz}
+The only step of the proofs of Theorems~2.1 and~3.1 that needs more for $p\ne2$ than for $p=2$ is the harmonic split: for
+$f\in L^p(\R^n;\R^n)$ find $z$ with $\Delta z=\operatorname{div}f$ and $\|Dz\|_p\le C(n,p)\|f\|_p$. The notes take $z=\partial N\ast f$
+and invoke the Calder\'on--Zygmund theory for the kernel $D^2N$ (Theorem~2.6 of the notes). Mathlib has no singular integrals, no weak-type spaces and no
+interpolation theorems. We prove the estimate from scratch, but \emph{without kernels}: the operator is the $L^2$ (Helmholtz)
+projection, and the only information on the ``kernel'' that is used is the interior estimate for harmonic functions, through
+duality. By Liouville's theorem this operator coincides with $f\mapsto D(\partial N\ast f)$, so nothing changes mathematically. Files
+\lean{Rigidity/CZ*.lean}, namespace \lean{Rigidity.CZ}. Throughout $|v|_1=\sum_i|v_i|$ for $v\in\R^n$, $Q(x,r)=x+(-r,r)^n$, and
+vector fields are $n$-tuples of scalar functions.
+
+\subsection*{The operator}
+Let $H$ be the closure of $\{\nabla\varphi:\varphi\in C^\infty_c(\R^n)\}$ in $L^2(\R^n;\R^n)$ and $P$ the orthogonal projection onto $H$
+(\lean{helm}, \lean{CZProjection.lean}; $P f:=0$ for $f\notin L^2$). Then (\lean{isHelmholtz_helm}): $P$ is linear, $\|Pf\|_2\le\|f\|_2$,
+$\int Pf\cdot g=\int f\cdot Pg$, $Pf$ is weakly curl-free ($\int (Pf)_i\partial_j\varphi=\int (Pf)_j\partial_i\varphi$, since this holds for
+gradients and passes to the closure), and $\operatorname{div}(Pf-f)=0$ weakly (since $f-Pf\perp\nabla\varphi$). These properties form
+the interface \lean{IsHelmholtz P} (\lean{CZOperator.lean}); everything below uses only them.
+
+\subsection*{Step 1: harmonic gradients}
+\begin{lemma}[\lean{weaklyHarmonic_of_curlFree_divFree}, \lean{harmonic_rep_of_curlFree_divFree}]
+If $F\in L^1_\mathrm{loc}(U)$ is weakly curl-free and divergence-free in an open set $U$, its components are weakly harmonic:
+$\int F_i\Delta\varphi=\sum_j\int F_j\partial_i\partial_j\varphi=\sum_j\int F_j\partial_j(\partial_i\varphi)=0$. By Weyl's lemma they have
+smooth harmonic representatives, and on cubes
+$|Dh(y)|\le C_1\rho^{-n-1}\int_{Q(x_0,\rho)}|h|$ for $y\in Q(x_0,\rho/2)$ (\lean{Harmonic.norm_fderiv_le_core}, proved like the Hessian
+estimate by writing $h$ as a mollification near $y$ and differentiating the kernel once).
+\end{lemma}
+
+\subsection*{Step 2: the off-diagonal (H\"ormander) estimate, in dual form}
+\begin{lemma}[\lean{offDiag_estimate}]
+Let $b\in L^1\cap L^2$ vanish a.e.\ outside $Q=Q(x_0,r)$, with $\int b_i=0$, and let $B\in L^2$ be such that for every $g\in L^2$ there is
+$G\in L^2$ with $\|G\|_2\le\|g\|_2$, $G$ curl-free, $\operatorname{div}(G-g)=0$ and $\int B\cdot g=\int b\cdot G$ (\lean{DualHyp}; for
+$B=Pb$ take $G=Pg$). Then
+\[\int_{\R^n\setminus Q(x_0,2r)}|B|_1\le C_2\int|b|_1,\qquad C_2=n^2\,4^n\,C_1 .\]
+\end{lemma}
+\emph{Proof.} Let $A_m=Q(x_0,2^{m+2}r)\setminus Q(x_0,2^{m+1}r)$, $\rho=2^{m+1}r$, and test with $g=1_{A_m}(B_i/|B_i|)_i$. Then
+$\int_{A_m}|B|_1=\int B\cdot g=\int b\cdot G$, $|g_i|\le1$, $\int|G|^2\le\int|g|^2\le n(4\rho)^n$. As $g=0$ on $Q(x_0,\rho)$, $G$ is curl- and
+divergence-free there, hence has harmonic components. Using $|G_i|\le\frac12(G_i^2+1)$ in place of Cauchy--Schwarz,
+$\int_{Q(x_0,\rho)}|G_i|\le\frac12(n(4\rho)^n+(2\rho)^n)$, so $|DG_i|\le C_1n4^n/\rho$ on $Q(x_0,\rho/2)\supset Q$. Since $\int b=0$,
+$\int b\cdot G=\int_Q b\cdot(G-G(x_0))\le C_1n^24^n\,(r/\rho)\int|b|_1=C_22^{-m-1}\int|b|_1$; sum over $m$ (monotone convergence).
+\qed
+
+\subsection*{Step 3: Calder\'on--Zygmund decomposition of dyadic step functions}
+A dyadic step function of level $k_0$ is a finite sum $f=\sum_{m\in M}1_{Q_{k_0,m}}c_m$ over half-open dyadic cubes of side $2^{k_0}$
+(\lean{stepFn}). For $t>0$ let $\mathcal Q$ be the maximal dyadic cubes of level $\ge k_0$ with $\fint_Q|f|_1>t$ (\lean{Sel}).
+\begin{lemma}[\lean{cz_decomposition}]
+$\mathcal Q$ is finite, its cubes are disjoint, and $f=g+\sum_{Q\in\mathcal Q}b_Q$ with $b_Q=(f-\fint_Qf)1_Q$ (mean zero) and
+$\int|g|^2\le(1+4^n)\,t\,\|f\|_1$, $t\sum_{Q}|Q|\le\|f\|_1$, $\sum_Q\|b_Q\|_1\le2\|f\|_1$ (norms of $|\cdot|_1$).
+\end{lemma}
+Restricting to step functions makes everything finite and elementary. Every cube of $\mathcal Q$ contains a cube $Q_{k_0,m}$ with $m\in M$,
+and distinct cubes contain distinct ones, so $\mathcal Q$ is finite. Bad cubes have $t|Q|<\|f\|_1$, so maximal ones exist. The bound
+$|f|_1\le t$ off $\bigcup\mathcal Q$ needs no Lebesgue differentiation, because $f$ is constant on cubes of level $k_0$. The parent of
+$Q\in\mathcal Q$ is not bad, which gives $|\fint_Qf|_1\le2^nt$.
+
+\subsection*{Step 4: weak type $(1,1)$}
+\begin{lemma}[\lean{weak_one_one}]
+For dyadic step functions, $|\{|Pf|_1>2t\}|\le C_w\,t^{-1}\|f\|_1$, $C_w=n(1+4^n)+2^n+2C_2$.
+\end{lemma}
+\emph{Proof.} $Pf=Pg+\sum_QPb_Q$ (a finite sum). Chebyshev, $|v|_1^2\le n|v|^2$ and the $L^2$ bound give
+$|\{|Pg|_1>t\}|\le n(1+4^n)\|f\|_1/t$. The doubled cubes $Q^*$ have $|\bigcup Q^*|\le2^n\|f\|_1/t$. Off them, Step~2 with $B=Pb_Q$
+gives $\int|\sum Pb_Q|_1\le2C_2\|f\|_1$. \qed
+
+\subsection*{Step 5: $1<p<2$ (Marcinkiewicz, special case)}
+\begin{lemma}[\lean{lintegral_rpow_nrm1_le}]
+For dyadic step functions $\int|Pf|_1^p\le C_I\int|f|_1^p$, $C_I=3^p\,p\,\big(\frac{C_w}{p-1}+\frac n{2-p}\big)$.
+\end{lemma}
+\emph{Proof.} Layer cake for $|Pf|_1/3$. For each height $s$ split $f=f1_{\{|f|_1>s\}}+f1_{\{|f|_1\le s\}}$; the first part is again a step
+function. Then $|\{|Pf|_1>3s\}|\le C_ws^{-1}\int_{\{|f|_1>s\}}|f|_1+ns^{-2}\int_{\{|f|_1\le s\}}|f|_1^2$. Since $|f|_1$ takes finitely many
+values $a_m$ on cubes of volume $V$, the $s$-integrals reduce to $\int_0^as^{p-2}ds=\frac{a^{p-1}}{p-1}$ and
+$\int_a^\infty s^{p-3}ds=\frac{a^{p-2}}{2-p}$; no Fubini is needed. \qed
+
+\subsection*{Step 6: density, and $p>2$ by duality}
+\emph{Closure} (\lean{lpGood_of_approx}): if $f\in L^2$ is approximated simultaneously in $L^2$ and in $L^p$ by fields satisfying
+$\|\,|Pg|_1\|_p\le C\|\,|g|_1\|_p$, then so does $f$. Indeed $Pg_k\to Pf$ in $L^2$, hence a.e.\ along a subsequence, and Fatou applies.
+Applied three times (\lean{lpGood_of_isCc}, \lean{lpGood_of_isBC}, \lean{lpGood_of_memLp}):
+\begin{itemize}
+\item step functions approximate continuous fields with compact support uniformly, with fixed support (sampling at dyadic corners);
+\item these approximate bounded fields supported in a cube, in $L^1$ (Mathlib), after clamping at the bound and multiplying by a cutoff, so
+all $L^q$ errors are controlled by the $L^1$ error;
+\item the truncations $f1_{Q(0,R)\cap\{|f|_1\le R\}}$ approximate $f\in L^2\cap L^p$ (dominated convergence).
+\end{itemize}
+\emph{Duality} (\lean{lpGood_of_gt_two}): for $p>2$, $p'=p/(p-1)$, $h=|Pf|_1$, $S_R=Q(0,R)\cap\{h\le R\}$ and
+$g=1_{S_R}(\mathrm{sgn}(Pf)_i)h^{p-1}$ we have $\sum(Pf)_ig_i=1_{S_R}h^p$. Hence
+$A_R:=\int_{S_R}h^p=\int f\cdot Pg\le\|f\|_p\|Pg\|_{p'}\le C(n,p')\|f\|_p\|g\|_{p'}\le nC(n,p')\|f\|_pA_R^{1/p'}$, so
+$A_R^{1/p}\le nC(n,p')\|f\|_p$; let $R\to\infty$.
+\begin{theorem}[\lean{lpGood_all}, \lean{helm_Lp}]
+For $1<p<\infty$ and $f\in L^2(\R^n;\R^n)$: $\|\,|Pf|_1\|_p\le C(n,p)\,\|\,|f|_1\|_p$ (\lean{czConst}).
+\end{theorem}
+
+\subsection*{Step 7: $L^p$ fields, potentials, and the harmonic split for general $p$}
+\emph{$f\in L^p$ only} (\lean{exists_czField}): with truncations $g_j\to f$ in $L^p$ (fast), $Pg_j$ is Cauchy in $L^p$ by linearity and the
+theorem. Its limit $G$ is curl-free, has $\operatorname{div}(G-f)=0$, satisfies the bound, and on every set of finite measure is an
+$L^{\min(p,2)}$-limit of test gradients.\\
+\emph{Potentials} (\lean{exists_potential_box}): on a box, an $L^r$-limit ($r\ge1$) of gradients $\nabla\varphi_k$ is a weak gradient
+$Dz$. By the Poincar\'e inequality on boxes the functions $\varphi_k-\fint\varphi_k$ are Cauchy in $L^r$, and weak derivatives are
+closed under $L^r$ convergence.\\
+\emph{Harmonic split} (\lean{harmonic_split_Lp}): for $\Omega$ open and bounded, $\Delta u=\operatorname{div}f$ in $\Omega$ and
+$f\in L^p(\Omega)$, extend $f$ by $0$, take $G$ and $G=Dz$ on a box $\supset\Omega$. Then $\operatorname{div}(Du-Dz)=0$ in $\Omega$, and
+Weyl's lemma makes $w=u-z$ smooth and harmonic, with $\|\,|Dz|_1\|_{L^p(\Omega)}\le C(n,p)\|\,|f|_1\|_{L^p(\Omega)}$.
+\emph{Difference from $p=2$:} $z$ is not in $W^{1,p}_0(\Omega)$; it is defined on a box containing $\Omega$, as $\partial N\ast f$ in
+the notes.\\
+\emph{Consequences:}
+\begin{itemize}
+\item \lean{korn_harmonic_Lp} (Lemma~2.5): $\|(Dz)_{ij}\|_p\le3C(n,p)\sum_{k,l}\|(Eu)_{kl}\|_p$;
+\item \lean{lipschitz_harmonic_split_Lp} (the split in Lemma~3.7): $\|Dv-Dw\|_p\le n^2C(n,p)\|Dv-\mathrm{cof}\,Dv\|_p$ (Frobenius norm).
+\end{itemize}
+The weak identities $\Delta u_j=\operatorname{div}f_j$ and $\Delta v_a=\operatorname{div}(Dv-\mathrm{cof}\,Dv)_a$ are now proved under
+local integrability only (\lean{KornHarmonic.weak_eq}, \lean{PiolaSplit.lipschitz_piola_row}).
+
+\paragraph{Theorems 2.1 and 3.1 for $1<p<\infty$.}
+\lean{KornProof.korn_Lp}, \lean{korn_matrix_Lp},\newline\hspace*{1.5em}\lean{korn_affine_Lp} (\lean{KornLp.lean}, \lean{KornAffineLp.lean}) and
+\lean{FJMLp.fjm_Lp} (\lean{FJMLp.lean}) are the statements for $p=2$ above with $|\cdot|^2$ replaced by $|\cdot|^p$ (Frobenius norm,
+$|M|^p=(\sum_{ij}M_{ij}^2)^{p/2}$; in the affine variant $\diam(\Omega)^2$ becomes $\diam(\Omega)^p$), with $C=C(n,p,L,R)$ and $u$,
+$Du\in L^p(\Omega)$. \lean{korn_eLpNorm}, \lean{korn_matrix_eLpNorm} state Korn with $L^p$ norms (and only $u\in L^1_\mathrm{loc}$),
+\lean{fjm_lintegral_Lp} states FJM with lower integrals. The proofs are those for $p=2$, with two changes of bookkeeping:
+all triangle inequalities are done for $L^p$ norms of matrix fields, viewed as maps into $\R^{n\times n}$
+(\lean{KornProof.matVec}), so that no factors $2^{p-1}$ appear and the conversion to $\int|\cdot|^p$ is done only at the end; and the
+estimates are kept as $L^p$ norms ($\dist(Dv,\SO(n))\le\dist(Du,\SO(n))+|Du-Dv|$ instead of its square, and so on). The only
+estimate that is new compared with $p=2$ is in the harmonic part of Korn: the sup bound for $|Ew|$ on the middle cube comes from the
+$L^p$ mean-value inequality for the harmonic entries of $Ew$ (\lean{symSq_le_rpow_integral}), which gives
+$|D^2w(y)|^p\le C r^{-(n+p)}\int_{x+(-4r,4r)^n}|Ew|^p$ (\lean{hessSq_rpow_le_cube}). The step from a sup bound for $|Ew|$ to the
+Hessian bound (\lean{hessSq_le_of_symSq_le}, factored out of the $p=2$ proof), the Whitney sum
+(\lean{lintegral_dist_rpow_hessSq_le}) and the weighted Poincar\'e inequality with exponent $p$ (\lean{lintegral_grad_sub_rpow_le}) are
+as before. For FJM: Lipschitz truncation in $L^p$ (\lean{exists_lipschitz_truncation_SO_Lp}), Lemma~3.7 in $L^p$ (\lean{fjm_interior_Lp},
+with Lemma~3.6 for exponent $p$), and Lemma~3.2 with $\lambda=4$.
+
+\paragraph{Remarks.} (a) The constants are explicit but crude ($\ell^1$ norms of vectors throughout, $|y-x_0|\le nr$ on cubes, $3s$ instead
+of $2s$ in the interpolation). (b) The only analytic inputs beyond the $L^2$ theory are the interior estimate for harmonic functions,
+Weyl's lemma, the Poincar\'e inequality on boxes and standard measure theory from Mathlib (layer cake, H\"older, Fatou, dominated and
+monotone convergence, completeness of $L^p$, density of $C_c$ in $L^1$).
+
+\section{Section 4: the counterexamples for $p=1$ and $p=\infty$}\label{seclaminates}
+Files \lean{Rigidity/Laminate*.lean}, namespace \lean{Rigidity.Laminate}. Norms of matrices are Frobenius norms.
+
+\begin{theorem}[\lean{exists_korn_L1_counterexample}, \lean{exists_smooth_korn_L1_counterexample}]
+Let $n\ge2$, $Q=(0,1)^n$. For every $C$ there is a Lipschitz (resp.\ a $C^\infty$) map $u:\R^n\to\R^n$ such that
+$C\int_Q|\mathrm{sym}\,Du|<\int_Q|Du-A|$ for every $A\in\R^{n\times n}$.
+\end{theorem}
+\begin{theorem}[\lean{exists_smooth_fjm_L1_counterexample}]
+Let $n\ge2$, $Q=(0,1)^n$. For every $C$ there is a $C^\infty$ map $v:\R^n\to\R^n$ such that
+$C\int_Q\dist(Dv,\SO(n))<\int_Q|Dv-A|$ for every $A\in\R^{n\times n}$.
+\end{theorem}
+The Lipschitz map of the first theorem is linear outside $Q$. The statements in plain Mathlib are \lean{KornL1CounterexampleStatement} and
+\lean{FJML1CounterexampleStatement} in \lean{Showcase/Statements.lean}; together with the case $p=\infty$, with Mathlib's $L^p$ norm, they are
+\lean{korn_counterexample} and \lean{fjm_counterexample} in \lean{MainResults.lean}.
+
+\emph{The case $p=\infty$} (\lean{LinftyCounterexample.lean}, Lemmas~4.4--4.5 of the notes, with smooth maps).
+The singular profile $\log\frac1{|x|}$ of the notes is replaced by $\ell(x)=t(\log(|x-c|^2+\delta)-s)$, $c$ the center of the cube, which satisfies
+$|x-c|\,|D\ell(x)|\le2|t|$; rotations act in the $(e_1,e_2)$ plane. Korn: $u=\ell\,J(x-c)$, $Du=\ell J+J(x-c)\otimes D\ell$, so $|\operatorname{sym}Du|\le1$ on $\R^n$, while
+$\ell(c)-\ell(c+e_1/4)$ is arbitrarily large as $\delta\to0$ (\lean{exists_smooth_korn_Linfty_counterexample}). Rigidity: $v=c+R(\ell(x))(x-c)$ with $t=-1/(2k)$,
+$Dv=R(\ell)+JR(\ell)(x-c)\otimes D\ell$, so $\dist(Dv,\SO(n))\le1/k$, while $\ell$ takes the values $0$ and $-\pi$ at $c$ and $c+e_1/4$ and $Dv$ changes sign there
+(\lean{exists_smooth_fjm_Linfty_counterexample}). Both are $C^\infty$ on $\R^n$; no truncation is needed.
+
+\emph{Differences from the notes.}
+\begin{enumerate}
+\item \emph{Laminates are finite trees, not measures} (\lean{LaminateTree.lean}). A leaf is a matrix $F$; a node splits its barycenter
+$\theta A+(1-\theta)B$ into the barycenters $A$, $B$ of its two subtrees, with $A-B=a\otimes e_k$ (\lean{Lam.Valid}). Integrals against the
+laminate are the finite sums $\sum_\ell w_\ell\varphi(F_\ell)$ over the leaves (\lean{Lam.avg}).
+\item \emph{Coordinate normals and boxes.} All rank-one directions in the example have normal $e_1$ or $e_2$ (in the notes,
+$A_{t,t}=2t\,e_1\otimes e_2$ and $A_{t,-t}=2t\,e_2\otimes e_1$). Hence Lemma~4.2 is formalized only for axis-parallel open boxes and normals $e_k$
+(\lean{exists_lamination_step}, \lean{LaminateStep.lean}), and all regions are boxes; no polygons are needed. The map is
+$v(x)=u_*(x)+\min\{h(jx_k)/j,\dist(x,R^c)\}\,a$ with the $1$-periodic sawtooth $h$ of slopes $1-\theta$ and $-\theta$; it equals $u_*$ outside the box $R$,
+is $(|F|+|a|)$-Lipschitz, and is affine with gradient $A$, resp.\ $B$, on finitely many disjoint sub-boxes (strips shrunk by $1/j$ away from $\partial R$)
+of total volume $\ge(\theta-\varepsilon)|R|$, resp.\ $\ge(1-\theta-\varepsilon)|R|$. The maps are Lipschitz, not piecewise affine.
+\item \emph{Realization by iteration} (\lean{exists_realization}). Lemma~4.2 is applied again on each good sub-box; Lipschitz maps that agree on
+$\partial U$ are glued without loss in the Lipschitz constant (\lean{LipschitzWith.piecewise_of_eqOn_frontier}, \lean{LaminateBox.lean}). The result is an
+$M$-Lipschitz map $v$, affine outside $R$, with $\sum|U|\varphi(G)\le|R|\sum_\ell w_\ell\varphi(F_\ell)\le\sum|U|\varphi(G)+\varepsilon|R|\max_\ell\varphi(F_\ell)$,
+the sums running over the pieces $U$ on which $Dv=G$.
+\item \emph{The example} (\lean{LaminateKorn.lean}) is built directly in $\R^n$, in the coordinates $p\ne q$ (the notes: $n=2$, ``the extension to higher dimension is
+immediate''). The tree \lean{lamT J s} splits $A_{s,0}$ into $A_{0,s}$ (weight $1/3$), $A_{0,-2s}$ (weight $1/6$) and \lean{lamT (J-1) (2s)} (weight $1/2$).
+Its averages are $\int(F_{pq}-F_{qp})_\pm=2Js/3$ and $\int|\mathrm{sym}F|\le2s$. The minimum over \emph{all} matrices $A$ is removed by
+$|F-A|\ge|g-c|/2$, $g=F_{pq}-F_{qp}$, $c=A_{pq}-A_{qp}$, and $\int|g-c|\ge\min\{\int g_+,\int g_-\}$. Constants are cruder than in the notes.
+\item \emph{Smoothing} (\lean{LaminateSmooth.lean}) by mollification: $Du_k\to Du$ in $L^1(Q)$ changes both sides by an error independent of $A$.
+\item \emph{Nonlinear case} (\lean{LaminateFJM.lean}, \lean{LaminateMatrix.lean}), the ``straightforward linearization'' of the notes made explicit:
+$v(x)=x+\varepsilon u(x)$ with
+\[\dist(\mathrm{Id}+tX,\SO(n))\le t\,|\mathrm{sym}X|+\tfrac{\sqrt n}2t^2|X|^2\qquad(t\ge0),\]
+proved with the Cayley transform $R=(\mathrm{Id}+sW)(\mathrm{Id}-sW)^{-1}\in\SO(n)$ of the skew part $W$ of $X$, $s=t/2$
+(\lean{distSO_one_add_smul_le}); $Du$ is bounded on $\overline Q$, so the quadratic term is negligible for small $\varepsilon$.
+\end{enumerate}
+
+
+\section{The Sobolev library}\label{secsobolev}
+\lean{Sobolev/Main.lean} imports the parts of the library that are used. The files in \lean{Sobolev/DeGiorgi/} are those of the DeGiorgi project needed for Sobolev spaces:
+weak derivatives, $W^{1,p}$ and $W^{1,p}_0$ (by smooth approximation), the Sobolev and Sobolev--Poincar\'e inequalities, the chain rule, positive parts, extension from the unit ball.
+Compared with the original, the vendored files were adapted to the Mathlib version used here (in current Mathlib,
+$\mathrm{MemLp}\ f\ p\ \mu$ includes a.e.\ strong measurability, so several lemmas gained a measurability hypothesis; the only
+changed public statement is \lean{lintegral_rpow_norm_eq_eLpNorm_pow}), the approximation theorems of
+\lean{SobolevSpace/Approximation.lean} and \lean{HasWeakPartialDeriv.of_eLpNormApprox_p} were extended from $1<p$ to $1\le p$,
+and some auxiliary lemmas were made public; later Mathlib updates required changes inside proofs only. Every vendored file lists its
+modifications in a comment after its imports; the provenance of all files (vendored, adapted, new) is recorded in \lean{PROVENANCE.md}.
+The vendored files are built as a separate Lake library (\lean{DeGiorgiVendored}) without Mathlib's style linters, so that they can keep
+their upstream form.
+
+\paragraph{Additions not needed for the notes.} Three files provide Sobolev material for projects that import this one.
+\lean{Sobolev/SecondOrder.lean}: $W^{2,p}$ as iterated $W^{1,p}$. \lean{HasWeakHessian G H u Omega} means $G_i=\partial_iu$ and
+$H_{ij}=\partial_jG_i$ weakly; \lean{MemW2p}, \lean{MemW2pLoc} (all derivatives in $L^p(K)$ for compact $K\subset\Omega$). Symmetry of
+$H$ is not proved (nor needed). Results: classical $C^2$ maps (\lean{hasWeakHessian_of_contDiff}, \lean{memW2pLoc_of_contDiff}); the
+Leibniz rule to second order for a smooth factor (\lean{HasWeakHessian.mul_smooth}, \lean{MemW2pLoc.mul_smooth_compactSupport});
+mollification on $\R^n$ ($\partial_j\partial_i(\varphi\ast u)=\varphi\ast H_{ij}$, \lean{HasWeakHessian.pdC_pdC_convolution}) with
+$L^p$ convergence of $u$, $Du$, $D^2u$ (\lean{MemW2p.tendsto_mollify}) and in $L^p(K)$ for $u\in W^{2,p}_\mathrm{loc}(\R^n)$
+(\lean{MemW2pLoc.tendsto_mollify_restrict}).
+\lean{Sobolev/ThicknessAverage.lean}: for $y\in W^{1,p}(\Omega'\times(a,b))$, $\Omega'\subset\R^m$ open, the average
+$\bar y(x')=(b-a)^{-1}\int_a^by(x',t)\,dt$ is in $W^{1,p}(\Omega')$ with $\partial_i\bar y=\overline{\partial_iy}$ for $i\le m$
+(\lean{memW1p_thicknessAvg}, \lean{hasWeakPartialDeriv_thicknessAvg}) and $\|\bar y\|_{L^p(\Omega')}\le(b-a)^{-1/p}\|y\|_{L^p(\Omega'\times(a,b))}$
+(\lean{eLpNorm_thicknessAvg_le}); proof by Fubini, product test functions $\varphi(x')\chi_k(t)$ with $\chi_k\to1_{(a,b)}$, and Jensen.
+\lean{Sobolev/GagliardoNirenberg.lean}: first-order Gagliardo--Nirenberg on $\R^n$, $n\ge2$: $\|g\|_q\le C\|g\|_r^{1-\theta}\|Dg\|_p^\theta$ for
+$1\le p$, $0<r,q$, $\theta\in[0,1]$, $q^{-1}=\theta(p^{-1}-n^{-1})+(1-\theta)r^{-1}$ (exactly the admissible cases with $q<\infty$), for $g\in C^1_c$ with values in a
+finite-dimensional space (\lean{exists_eLpNorm_le_gagliardoNirenberg}, Euclidean form \lean{exists_eLpNorm_le_gagliardoNirenberg_euclidean}), for $C^1$ functions in
+$L^p\cap L^r$, and for $u\in L^p\cap L^r$ with weak gradient in $L^p$, $r\ge1$ (\lean{exists_eLpNorm_le_gagliardoNirenberg_of_hasWeakGrad}). Proof: Mathlib's
+Sobolev inequality and H\"older interpolation (\lean{eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow}) for $p<n$; for $p\ge n$ the $L^1$ Sobolev inequality applied
+to $|g|^\gamma$, H\"older, interpolation and absorption. Example: Ladyzhenskaya's inequality $\|g\|_{L^4(\R^2)}^4\le C\|g\|_2^2\|Dg\|_2^2$
+(\lean{exists_eLpNorm_four_pow_le_ladyzhenskaya}). Not covered: $q=\infty$ (Morrey), higher derivatives.
+
+\section{Remarks}
+\begin{itemize}
+\item Section 3 uses the Frobenius norm throughout ($|R|=\sqrt n$ for $R\in\SO(n)$); this is essential for $\tfrac12\Delta(|Dw|^2-n)=|D^2w|^2$. In Lean it is \lean{Rigidity.fnorm}.
+\item Theorem~3.5 (Liouville~2) is not used in the proof of Theorem~3.1; Theorem~1.1 does not use $\det Du=1$ and holds for $\mathrm{O}(n)$.
+\end{itemize}
+\end{document}
