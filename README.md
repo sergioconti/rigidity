@@ -66,8 +66,8 @@ Only the statements need to be read; the proofs are checked by Lean.
 | `Rigidity.liouville2`, `Rigidity.liouville2_affine` (`Rigidity/Liouville2.lean`) | Theorem 3.5 (Liouville 2) |
 | `Rigidity.BabyKorn.baby_korn` (`Rigidity/BabyKorn.lean`) | Lemma 2.4 |
 | `Rigidity.KornProof.korn` (`Rigidity/Korn.lean`), `Rigidity.KornProof.korn_Lp` (`Rigidity/KornLp.lean`) | Theorem 2.1, `p = 2` and `1 < p < ∞` |
-| `Rigidity.FJM.fjm` (`Rigidity/FJM.lean`), `Rigidity.FJMLp.fjm_Lp` (`Rigidity/FJMLp.lean`) | Theorem 3.1, `p = 2` and `1 < p < ∞` |
-| `Rigidity.FJMAffine.fjm_rotation_Lp`, `fjm_affine_Lp` (`Rigidity/FJMAffine.lean`); `Rigidity.KornProof.korn_affine_Lp` (`Rigidity/KornAffineLp.lean`) | Theorem 3.1 with a rotation and with an affine isometry; Theorem 2.1 in affine form |
+| `Rigidity.FJM.fjm` (`Rigidity/FJM.lean`), `Rigidity.FJMLp.fjm_Lp` (`Rigidity/FJMLp.lean`) | Theorem 3.1 with a general matrix (as in its proof), `p = 2` and `1 < p < ∞` |
+| `Rigidity.FJMAffine.fjm_rotation_Lp`, `fjm_affine_Lp` (`Rigidity/FJMAffine.lean`); `Rigidity.KornProof.korn_affine_Lp` (`Rigidity/KornAffineLp.lean`) | Theorem 3.1 (with a rotation) and its affine form; Theorem 2.1 in affine form |
 | `Sobolev.weighted_poincare`, `Sobolev.weighted_poincare_sobolev` (`Sobolev/WeightedPoincare*.lean`) | Theorem 2.9 |
 | `Rigidity.CZ.helm_Lp`, `Rigidity.CZ.exists_czField` (`Rigidity/CZLp.lean`, `Rigidity/CZExtension.lean`) | Theorem 2.6 (as `L^p` bound for the Helmholtz projection) |
 | `Rigidity.Truncation.lipschitz_truncation`, `lipschitz_truncation_vec` (`Rigidity/Truncation.lean`) | Theorem 3.8 (Lipschitz truncation), `1 ≤ p < ∞`, `Ω = ℝⁿ` or a cube |

@@ -8,7 +8,7 @@ import Rigidity.PiolaSplitLp
 import Rigidity.KornLp
 
 /-!
-# Geometric rigidity (Theorem 3.1, Friesecke–James–Müller) for `1 < p < ∞`
+# Geometric rigidity (Theorem 3.1, Friesecke–James–Müller) for `1 < p < ∞`, with a general matrix
 
 For a bounded, connected `(L,R)`-Lipschitz set `Ω ⊂ ℝⁿ` and `u ∈ W^{1,p}(Ω; ℝⁿ)`, `1 < p < ∞`:
 `min_A ∫_Ω |Du - A|^p ≤ C ∫_Ω dist^p(Du, SO(n))`, `C = C(n, p, L, R)` (Frobenius norm).
@@ -23,7 +23,8 @@ inequalities are done with `eLpNorm`.
 * `exists_lipschitz_truncation_SO_Lp`: Lipschitz truncation, `‖Du - Dv‖_p ≲ ‖dist(Du, SO(n))‖_p`;
 * `fjm_interior_Lp`: Lemma 3.7, `eLpNorm` form, on `cube x₀ (r/2) ⊂ cube x₀ (2r)`;
 * `fjm_interior_lintegral_Lp`: Lemma 3.7 in the shape used by the localization Lemma 3.2;
-* `fjm_lintegral_Lp`, `fjm_Lp`: Theorem 3.1 (lower Lebesgue integrals / Bochner integrals).
+* `fjm_lintegral_Lp`, `fjm_Lp`: Theorem 3.1 with a general matrix, as in its proof (lower Lebesgue
+  integrals / Bochner integrals); the rotation is added in `FJMAffine`.
 
 The code was written by Claude Opus 5.5 (Anthropic), under the guidance of the author.
 -/
@@ -413,7 +414,8 @@ theorem fjm_lintegral_Lp [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (hp : 1 < 
   exact hL Ω hΩ hconn (jacL G) (fun x => ENNReal.ofReal (distSO (jacL G x))) hm
     (fun x r hr hsub => hI u G hu hG hw x r hr hsub)
 
-/-- **Geometric rigidity (Theorem 3.1 of the notes, Friesecke–James–Müller), `1 < p < ∞`.** -/
+/-- **Geometric rigidity (Theorem 3.1 of the notes, Friesecke–James–Müller), `1 < p < ∞`**, with a
+general matrix as in its proof; see `FJMAffine.fjm_rotation_Lp` for the rotation. -/
 theorem fjm_Lp [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (hp : 1 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Set (E n)), Sobolev.IsLipschitzSet L R Ω → IsPreconnected Ω →
       ∀ (u : E n → E n) (G : Fin n → Fin n → E n → ℝ),

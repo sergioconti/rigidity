@@ -19,7 +19,7 @@
 \emph{Lecture notes on geometric rigidity\\ and Korn's inequality in elasticity}\\[2mm]
 \large Documentation of the formalized statements and of the deviations from the lecture notes}
 \author{Companion to the repository \texttt{rigidity}}
-\date{\today}
+\date{December 2, 2026}
 % long Lean names cannot be hyphenated: allow wider spaces instead of overfull lines
 \sloppy
 \begin{document}
@@ -230,7 +230,7 @@ overlapping balls are compared on $\Omega\cap B_{\rho/2}(z)$, whose measure is b
 \subsection*{Theorem 2.1 (Korn), $p=2$}
 \lean{KornProof.korn} (\lean{Korn.lean}): for every $d\ge1$, $L\ge0$, $R$ there is $C=C(d,L,R)$ such that for every preconnected $(L,R)$-Lipschitz set $\Omega$,
 every $u$ with components in $L^2(\Omega)$ and weak partial derivatives $G_{ij}=\partial_iu_j\in L^2(\Omega)$ there is a skew matrix $A$ with
-$\int_\Omega|G-A|^2\le C\int_\Omega|(G+G^T)/2|^2$ (Frobenius norms); \lean{KornProof.korn_matrix} is the same with $A$ arbitrary (the form (2.1)).
+$\int_\Omega|G-A|^2\le C\int_\Omega|(G+G^T)/2|^2$ (Frobenius norms); \lean{KornProof.korn_matrix} is the same with $A$ arbitrary (the variant (2.3) of Remark~2.2).
 Proof as in the notes, split as follows:
 \lean{KornHarmonicCube.lean} (\lean{hessSq_le_cube}): for $w$ harmonic on $x+[-4r,4r]^n$ and $y\in x+(-r,r)^n$,
 $|D^2w(y)|^2\le C r^{-(n+2)}\int_{x+(-4r,4r)^n}|Ew|^2$ (sup bound for the harmonic $Ew$ on the cube of half-side $2r$, \lean{korn_cube} there, interior Hessian estimate);
@@ -252,7 +252,7 @@ $u\in C^\infty(\Omega)$, $Du\in\SO(n)$ everywhere, $D^2u=0$, and $u$ is locally 
 Proof: the notes' first proof (cofactor of a rotation, weak Piola, Weyl's lemma, Liouville 1), done on balls after a Lipschitz extension (\lean{LipschitzOnWith.extend_finite_dimension}).
 \emph{Differences.} $W^{1,\infty}_{\rm loc}$ (locally Lipschitz) instead of $W^{1,\infty}$; stronger conclusion. Unlike Liouville 1, $\det Du=1$ is used ($\mathrm{cof}\,R=R$).
 
-\subsection*{Lemma 3.2 (localization, \lean{lemmamollify})}
+\subsection*{Lemma 3.2 (localization)}
 \lean{Localization.localization} (\lean{Localization.lean}), all $p\ge1$, $\lambda>1$: for a preconnected $(L,R)$-Lipschitz set $\Omega$, any a.e.\ strongly measurable $F:\Omega\to\R^{n\times n}$ and $f\ge0$ such that
 every pair of cubes $x+(-r,r)^n\subset x+(-\lambda r,\lambda r)^n\subseteq\Omega$ admits $A$ with $\int_{x+(-r,r)^n}|F-A|^p\le C_*\int_{x+(-\lambda r,\lambda r)^n}f^p$, there is $A$ with $\int_\Omega|F-A|^p\le C\int_\Omega f^p$, $C=C(n,p,\lambda,C_*,L,R)$.
 \emph{Differences.} (i) As in the notes (where the lemma is stated for a general $g$), $F$ need not be a gradient. (ii) Whitney covering (\lean{whitney_covering}) with $2\lambda$ and the radii of our Whitney lemma; the partition of unity
@@ -270,10 +270,11 @@ every pair of cubes $x+(-r,r)^n\subset x+(-\lambda r,\lambda r)^n\subseteq\Omega
 \subsection*{Theorem 3.1 (Friesecke--James--M\"uller), $p=2$}
 \lean{FJM.fjm} (\lean{FJM.lean}): for $L\ge0$, $R$ there is $C=C(n,L,R)$ such that for every preconnected $(L,R)$-Lipschitz $\Omega$ and $u\in W^{1,2}(\Omega;\R^n)$ (components and weak partials in $L^2$)
 there is $A\in\R^{n\times n}$ with $\int_\Omega|Du-A|^2\le C\int_\Omega\dist^2(Du,\SO(n))$ (Frobenius norm). Proof: Lemma 3.7 and Lemma 3.2 with $\lambda=4$. \lean{fjm_lintegral}: same with lower integrals.
+As in the proof in the notes, the matrix is replaced by a rotation only afterwards (see below).
 \emph{Differences.} For $1<p<\infty$ see \lean{FJMLp.fjm_Lp} at the end of Section~\ref{seccz}.
-\emph{Rotation and affine isometry} (\lean{FJMAffine.lean}, the remark after Theorem~3.1): \lean{fjm_rotation}, \lean{fjm_rotation_Lp},
+\emph{Rotation and affine isometry} (\lean{FJMAffine.lean}; the statement of Theorem~3.1, and the remark after it): \lean{fjm_rotation}, \lean{fjm_rotation_Lp},
 \lean{fjm_rotation_lintegral_Lp} give $R\in\SO(n)$ with $\int_\Omega|Du-R|^p\le C\int_\Omega\dist^p(Du,\SO(n))$: take a closest rotation $R$ to the
-matrix $A$ of Theorem~3.1; pointwise $\dist(A,\SO(n))\le|Du-A|+\dist(Du,\SO(n))$ and $|Du-R|\le|Du-A|+\dist(A,\SO(n))$, and the $p$-th powers
+matrix $A$ of \lean{fjm_Lp}; pointwise $\dist(A,\SO(n))\le|Du-A|+\dist(Du,\SO(n))$ and $|Du-R|\le|Du-A|+\dist(A,\SO(n))$, and the $p$-th powers
 are integrated (with lower integrals, so no division by $|\Omega|$). \lean{fjm_affine}, \lean{fjm_affine_Lp}, \lean{fjm_affine_lintegral_Lp} add $b\in\R^n$ with
 $\int_\Omega|u-(Rx+b)|^p\le C\diam(\Omega)^p\int_\Omega\dist^p(Du,\SO(n))$, by the vector Poincar\'e inequality for $u-Rx$, as in \lean{korn_affine_Lp}.
 
@@ -554,7 +555,7 @@ modifications in a comment after its imports; the provenance of all files (vendo
 The vendored files are built as a separate Lake library (\lean{DeGiorgiVendored}) without Mathlib's style linters, so that they can keep
 their upstream form.
 
-\paragraph{Additions not needed for the notes.} Three files provide Sobolev material for projects that import this one.
+\paragraph{Additions not needed for the notes.} Three files provide additional Sobolev material.
 \lean{Sobolev/SecondOrder.lean}: $W^{2,p}$ as iterated $W^{1,p}$. \lean{HasWeakHessian G H u Omega} means $G_i=\partial_iu$ and
 $H_{ij}=\partial_jG_i$ weakly; \lean{MemW2p}, \lean{MemW2pLoc} (all derivatives in $L^p(K)$ for compact $K\subset\Omega$). Symmetry of
 $H$ is not proved (nor needed). Results: classical $C^2$ maps (\lean{hasWeakHessian_of_contDiff}, \lean{memW2pLoc_of_contDiff}); the

@@ -75,7 +75,8 @@ lemma compl_nonempty_of_isBounded [NeZero d] {Ω : Set (E d)} (hb : Bornology.Is
   rintro rfl
   exact NormedSpace.unbounded_univ ℝ (E d) hb
 
-/-- **Korn's inequality**, `p = 2`, with a general matrix (`(2.1)` in the notes). -/
+/-- **Korn's inequality**, `p = 2`, with a general matrix (variant `(2.3)` of Remark 2.2 of the
+notes). -/
 theorem korn_matrix [NeZero d] (L : ℝ≥0) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Set (E d)), Sobolev.IsLipschitzSet L R Ω → IsPreconnected Ω →
       ∀ (u : E d → E d) (G : Fin d → Fin d → E d → ℝ),
@@ -181,7 +182,8 @@ theorem korn_matrix [NeZero d] (L : ℝ≥0) (R : ℝ) :
         linarith
     _ = (2 * K * c + 2 * (4 + (d : ℝ) ^ 2)) * ∫ x in Ω, S x := by ring
 
-/-- **Korn's inequality** (Theorem 2.1, `p = 2`), skew-symmetric version (`(2.3)` in the notes). -/
+/-- **Korn's inequality** (Theorem 2.1, `p = 2`), with a skew-symmetric matrix (`(2.1)` in the
+notes). -/
 theorem korn [NeZero d] (L : ℝ≥0) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Set (E d)), Sobolev.IsLipschitzSet L R Ω → IsPreconnected Ω →
       ∀ (u : E d → E d) (G : Fin d → Fin d → E d → ℝ),

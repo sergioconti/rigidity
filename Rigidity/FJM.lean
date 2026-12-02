@@ -7,7 +7,7 @@ import Rigidity.FJMInterior
 import Rigidity.Localization
 
 /-!
-# Geometric rigidity (Theorem 3.1, Friesecke–James–Müller), `p = 2`
+# Geometric rigidity (Theorem 3.1, Friesecke–James–Müller), `p = 2`, with a general matrix
 
 For a bounded, connected `(L,R)`-Lipschitz set `Ω ⊂ ℝⁿ` and `u ∈ W^{1,2}(Ω; ℝⁿ)` with weak partial
 derivatives `Gᵢⱼ = ∂ᵢ uⱼ` (Jacobian `jacL G`):
@@ -56,7 +56,8 @@ theorem fjm_lintegral [NeZero n] (L : ℝ≥0) (R : ℝ) :
   simp_rw [Real.rpow_two, ENNReal.rpow_two] at hA
   exact hA
 
-/-- **Geometric rigidity (Theorem 3.1 of the notes, Friesecke–James–Müller), `p = 2`.** -/
+/-- **Geometric rigidity (Theorem 3.1 of the notes, Friesecke–James–Müller), `p = 2`**, with a
+general matrix as in its proof; see `FJMAffine.fjm_rotation` for the rotation. -/
 theorem fjm [NeZero n] (L : ℝ≥0) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Set (E n)), Sobolev.IsLipschitzSet L R Ω → IsPreconnected Ω →
       ∀ (u : E n → E n) (G : Fin n → Fin n → E n → ℝ),

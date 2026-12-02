@@ -9,9 +9,10 @@ import Rigidity.KornAffine
 /-!
 # Geometric rigidity with a rotation and with an affine isometry
 
-Theorem 3.1 of the notes (Friesecke–James–Müller, `FJMLp.fjm_Lp`, `FJM.fjm`) gives a matrix
-`A` with `∫_Ω |Du - A|^p ≤ C ∫_Ω dist^p(Du, SO(n))`.  As in the remark after it, `A` can be
-replaced by a rotation `Q ∈ SO(n)`, and then `u` is close to an affine isometry `Qx + b`:
+The proof of Theorem 3.1 of the notes (Friesecke–James–Müller, `FJMLp.fjm_Lp`, `FJM.fjm`) first
+gives a matrix `A` with `∫_Ω |Du - A|^p ≤ C ∫_Ω dist^p(Du, SO(n))`.  As in its last step, `A` can be
+replaced by a rotation `Q ∈ SO(n)` (the statement of Theorem 3.1), and then, as in the remark
+after it, `u` is close to an affine isometry `Qx + b`:
 `∫_Ω |u - (Qx + b)|^p ≤ C diam(Ω)^p ∫_Ω dist^p(Du, SO(n))`.
 
 Proof: take a closest rotation `Q` to `A`.  Pointwise `dist(A, SO(n)) ≤ |Du - A| + dist(Du, SO(n))`
@@ -126,7 +127,7 @@ theorem fjm_rotation_lintegral_Lp [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (
     rw [← fnorm_neg, neg_sub] at this
     linarith
 
-/-- **Geometric rigidity with a rotation (Theorem 3.1 of the notes and the remark after it)**,
+/-- **Geometric rigidity with a rotation (Theorem 3.1 of the notes)**,
 `1 < p < ∞`. -/
 theorem fjm_rotation_Lp [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (hp : 1 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Set (E n)), Sobolev.IsLipschitzSet L R Ω → IsPreconnected Ω →
@@ -146,7 +147,7 @@ theorem fjm_rotation_Lp [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (hp : 1 < p
   exact ⟨Q, hQ, integral_rpow_le_of_lintegral_le (by linarith) (fun _ => fnorm_nonneg _)
     (fun _ => distSO_nonneg _) (memLp_distSO_jacL hP1 hG) hC hQb⟩
 
-/-- **Geometric rigidity with a rotation (Theorem 3.1 of the notes and the remark after it)**,
+/-- **Geometric rigidity with a rotation (Theorem 3.1 of the notes)**,
 `p = 2`. -/
 theorem fjm_rotation [NeZero n] (L : ℝ≥0) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Set (E n)), Sobolev.IsLipschitzSet L R Ω → IsPreconnected Ω →

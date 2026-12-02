@@ -129,8 +129,7 @@ For every dimension `n`, every exponent `1 < p < ∞` and every connected bounde
 a rotation `R ∈ SO(n)` with `∫_Ω |Du - R|^p ≤ C ∫_Ω dist^p(Du, SO(n))`.
 
 No integrability is assumed: if the right-hand side is finite, then `Du ∈ L^p(Ω)`, since
-`|Du| ≤ dist(Du, SO(n)) + √n` and `Ω` is bounded. (That `R` can be taken to be a rotation, and
-not just an arbitrary matrix, is the remark after Theorem 3.1 of the notes.) -/
+`|Du| ≤ dist(Du, SO(n)) + √n` and `Ω` is bounded. -/
 def FJMStatement : Prop :=
   ∀ (n : ℕ) (p : ℝ), 1 < p → ∀ Ω : Set (EuclideanSpace ℝ (Fin n)),
     IsLipschitzDomain Ω → IsConnected Ω → ∃ C : ℝ, 0 < C ∧

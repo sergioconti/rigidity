@@ -148,9 +148,9 @@ theorem korn {n : ℕ} [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (hp : 1 < p)
             C * ∫ x in Ω, (∑ i, ∑ j, ((G i j x + G j i x) / 2) ^ 2) ^ (p / 2) :=
   Rigidity.KornProof.korn_affine_Lp L R hp
 
-/-- **Geometric rigidity** (Theorem 3.1 of the notes, Friesecke–James–Müller, with the remark after
-it and the uniform constant of Theorem A.2), `1 < p < ∞`. For every connected `(L, R)`-Lipschitz
-`Ω ⊂ ℝⁿ` and `u ∈ W^{1,p}(Ω; ℝⁿ)` there are `Q ∈ SO(n)` and `b ∈ ℝⁿ` with
+/-- **Geometric rigidity** (Theorem 3.1 of the notes, Friesecke–James–Müller, with the affine form
+of the remark after it and the uniform constant of Theorem A.2), `1 < p < ∞`. For every connected
+`(L, R)`-Lipschitz `Ω ⊂ ℝⁿ` and `u ∈ W^{1,p}(Ω; ℝⁿ)` there are `Q ∈ SO(n)` and `b ∈ ℝⁿ` with
 `∫_Ω |u - (Qx + b)|^p ≤ C (diam Ω)^p ∫_Ω dist^p(Du, SO(n))` and
 `∫_Ω |Du - Q|^p ≤ C ∫_Ω dist^p(Du, SO(n))`, `C = C(n, p, L, R)`. -/
 theorem fjm {n : ℕ} [NeZero n] (L : ℝ≥0) (R : ℝ) {p : ℝ} (hp : 1 < p) :
