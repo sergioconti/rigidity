@@ -2,7 +2,12 @@
 
 This repository contains a Lean 4 / Mathlib formalization of the main results of the lecture notes
 
-> S. Conti, *Lecture notes on geometric rigidity and Korn's inequality in elasticity*, 2026, which will appear on arXiv and/or cvgmt.sns.it soon. The precise reference will be inserted in a revised version of this file.
+> S. Conti, *Lecture notes on geometric rigidity and Korn's inequality in elasticity*, 2026,
+> cvgmt preprint, <https://cvgmt.sns.it/paper/8306/>.
+
+The notes refer to commit
+[`c671836`](https://github.com/sergioconti/rigidity/tree/c67183651842cb267e2e4c786532ad6e18a03543)
+of this repository.
 
 Numbers of sections, theorems and lemmas refer to these notes.
 
@@ -170,7 +175,19 @@ Lean kernel.
 
 ## Citation
 
-If you use this code, please cite the paper above.
+If you use this code, please cite the lecture notes above:
+
+```bibtex
+@misc{Conti2026rigidity,
+  author = {Conti, Sergio},
+  title  = {Lecture notes on geometric rigidity and {K}orn's inequality in elasticity},
+  year   = {2026},
+  note   = {cvgmt preprint},
+  url    = {https://cvgmt.sns.it/paper/8306/},
+}
+```
+
+Metadata for citing the code itself are in [`CITATION.cff`](CITATION.cff).
 
 Copyright (c) 2026 Sergio Conti.
 The Lean code is released under the Apache License 2.0, see [`LICENSE`](LICENSE), and
